@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>مضمون للتحويلات المالية</title>
+<meta name="description" content="مضمون للتحويلات المالية — حوّل بسهولة. أسعار الصرف اليومية وتحويل عبر واتساب.">
+<meta name="theme-color" content="#2E1450">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --purple-deep:#2E1450; --purple:#573099; --purple-soft:rgba(255,255,255,.07);
+  --gold:#F4B122; --gold-soft:#F0C34D; --white:#fff; --muted:rgba(255,255,255,.65);
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  font-family:'Cairo',system-ui,sans-serif;
+  background:linear-gradient(170deg,#573099 0%,#3E2463 45%,#2E1450 100%);
+  background-attachment:fixed;
+  color:var(--white); min-height:100vh; line-height:1.6;
+}
+.wrap{max-width:480px;margin:0 auto;padding:0 20px calc(40px + env(safe-area-inset-bottom))}
+header{padding:36px 0 8px;text-align:center}
+header .logo{width:190px;height:auto;display:block;margin:0 auto}
+header .tagline{color:var(--gold-soft);font-weight:700;font-size:14px;letter-spacing:.5px;margin-top:10px}
+.announce{margin-top:22px;background:rgba(244,177,34,.12);border:1px solid rgba(244,177,34,.45);
+  border-radius:16px;padding:12px 16px;font-size:14.5px;font-weight:600;color:var(--gold-soft)}
+.section-title{display:flex;align-items:baseline;justify-content:space-between;margin:30px 2px 6px}
+.section-title h2{font-size:19px;font-weight:800}
+.updated{font-size:12.5px;color:var(--muted);font-weight:600}
+.rates{display:flex;flex-direction:column;gap:12px;margin-top:12px}
+.rate-card{background:var(--purple-soft);border:1px solid rgba(255,255,255,.12);border-radius:20px;
+  padding:16px 18px;display:flex;align-items:center;justify-content:space-between;gap:14px}
+.rate-pair{display:flex;align-items:center;gap:12px;min-width:0}
+.rate-flags{font-size:26px;line-height:1;white-space:nowrap}
+.rate-names{font-size:14.5px;font-weight:700;line-height:1.45}
+.rate-names .to{color:var(--muted);font-size:12.5px;font-weight:600}
+.rate-value{text-align:left;flex-shrink:0}
+.rate-value .num{font-size:26px;font-weight:900;line-height:1.2;font-variant-numeric:tabular-nums}
+.rate-value .unit{font-size:12px;color:var(--muted);font-weight:600}
+.rate-value.pending .num{font-size:15px;color:var(--gold-soft);font-weight:800}
+.cta{margin-top:28px}
+.btn-wa{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;
+  background:linear-gradient(135deg,#F4B122,#E09B12);color:#2E1450;border:none;border-radius:20px;
+  padding:18px 20px;font-family:inherit;font-size:18px;font-weight:900;text-decoration:none;
+  box-shadow:0 10px 30px rgba(244,177,34,.25);transition:transform .15s ease}
+.btn-wa:active{transform:scale(.98)}
+.btn-wa svg{width:26px;height:26px;flex-shrink:0}
+.cta-note{text-align:center;font-size:12.5px;color:var(--muted);margin-top:10px;font-weight:600}
+.install{margin-top:24px}
+.btn-install{display:block;width:100%;background:transparent;color:var(--gold-soft);
+  border:1.5px solid rgba(244,177,34,.5);border-radius:16px;padding:13px;font-family:inherit;
+  font-size:14.5px;font-weight:800;cursor:pointer}
+footer{margin-top:40px;text-align:center}
+.socials{display:flex;justify-content:center;gap:12px;margin-bottom:16px}
+.socials a{display:flex;align-items:center;gap:7px;color:var(--white);text-decoration:none;
+  font-size:13.5px;font-weight:700;background:var(--purple-soft);border:1px solid rgba(255,255,255,.12);
+  border-radius:14px;padding:9px 16px}
+.socials svg{width:17px;height:17px}
+footer .brand{font-size:12.5px;color:var(--muted);font-weight:600}
+.hidden{display:none!important}
+/* auth screen */
+#authScreen{min-height:82vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+#authScreen .logo{width:220px;height:auto;margin-bottom:14px}
+#authScreen h1{font-size:22px;font-weight:900;margin-bottom:6px}
+#authScreen p{color:var(--muted);font-size:14.5px;font-weight:600;margin-bottom:30px;max-width:300px}
+.btn-google{display:flex;align-items:center;gap:12px;background:#fff;color:#1f1f1f;border:none;border-radius:16px;
+  padding:14px 26px;font-family:inherit;font-size:16px;font-weight:800;cursor:pointer;
+  box-shadow:0 8px 24px rgba(0,0,0,.25)}
+.btn-google svg{width:22px;height:22px}
+#authError{color:#ffb4a2;font-size:13px;font-weight:700;margin-top:14px;max-width:300px}
+.signout{display:block;margin:18px auto 0;background:none;border:none;color:var(--muted);
+  font-family:inherit;font-size:12.5px;font-weight:700;cursor:pointer;text-decoration:underline}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div id="authScreen">
+    <img class="logo" src="logo-full.png" alt="مضمون MADMOON">
+    <h1>مضمون للتحويلات المالية</h1>
+    <p>سجّل دخولك بحساب Google لمشاهدة أسعار اليوم والتحويل</p>
+    <button class="btn-google" id="googleBtn" type="button">
+      <svg viewBox="0 0 48 48"><path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.9 1.2 8 3l5.7-5.7C34.5 6.1 29.5 4 24 4 13 4 4 13 4 24s9 20 20 20 20-9 20-20c0-1.3-.1-2.6-.4-3.9z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.9 1.2 8 3l5.7-5.7C34.5 6.1 29.5 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.5-5.2l-6.2-5.3C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.5l6.2 5.3C41 35.4 44 30.2 44 24c0-1.3-.1-2.6-.4-3.9z"/></svg>
+      الدخول بحساب Google
+    </button>
+    <div id="authError"></div>
+  </div>
+
+  <div id="appContent" class="hidden">
+    <header>
+      <img class="logo" src="logo-full.png" alt="مضمون MADMOON">
+      <div class="tagline">سرعة &bull; ثقة &bull; أمان</div>
+    </header>
+
+    <div id="announce" class="announce hidden"></div>
+
+    <div class="section-title">
+      <h2>أسعار الصرف اليوم</h2>
+      <span class="updated" id="updated">يُحدَّث يومياً</span>
+    </div>
+    <div class="rates" id="rates"></div>
+
+    <div class="cta">
+      <a class="btn-wa" id="waBtn" href="#" rel="noopener">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21h.01c5.46 0 9.9-4.45 9.9-9.91 0-2.65-1.03-5.14-2.9-7.01A9.83 9.83 0 0 0 12.04 2m0 18.15h-.01c-1.48 0-2.93-.4-4.2-1.15l-.3-.18-3.12.82.83-3.04-.2-.31a8.26 8.26 0 0 1-1.26-4.38c0-4.54 3.7-8.24 8.25-8.24 2.2 0 4.27.86 5.82 2.42a8.18 8.18 0 0 1 2.41 5.83c0 4.54-3.7 8.23-8.22 8.23m4.52-6.16c-.25-.12-1.47-.72-1.69-.81-.23-.08-.39-.12-.56.13-.17.25-.64.8-.78.97-.14.17-.29.19-.54.06-.25-.12-1.05-.38-1.99-1.23-.74-.66-1.23-1.47-1.38-1.72-.14-.25-.01-.38.11-.51.11-.11.25-.29.37-.43.12-.14.17-.25.25-.41.08-.17.04-.31-.02-.43-.06-.12-.56-1.34-.76-1.84-.2-.48-.41-.42-.56-.43h-.48c-.17 0-.43.06-.66.31-.22.25-.86.85-.86 2.07 0 1.22.89 2.4 1.01 2.56.12.17 1.75 2.67 4.23 3.74.59.26 1.05.41 1.41.52.59.19 1.13.16 1.56.1.48-.07 1.47-.6 1.67-1.18.21-.58.21-1.07.15-1.18-.06-.1-.23-.16-.48-.27"/></svg>
+        <span id="waBtnText">حوّل الآن عبر واتساب</span>
+      </a>
+      <div class="cta-note" id="waNote">بنحوّلك لواتساب المالك مباشرة لإتمام التحويل</div>
+    </div>
+
+    <div class="install hidden" id="installBox">
+      <button class="btn-install" id="installBtn" type="button">ثبّت التطبيق على موبايلك</button>
+    </div>
+
+    <footer>
+      <div class="socials">
+        <a href="https://t.me/madmoon249" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M9.04 15.37l-.38 5.32c.54 0 .77-.23 1.05-.5l2.52-2.41 5.22 3.83c.96.53 1.64.25 1.9-.88L21.8 4.6c.31-1.4-.5-1.95-1.45-1.6L2.4 10.8c-1.36.53-1.34 1.29-.23 1.63l4.57 1.43L17.35 6.5c.5-.33.96-.15.58.18L9.04 15.37z"/></svg>
+          @madmoon249
+        </a>
+        <a href="https://www.tiktok.com/@madmoon249" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M16.6 2h3.06c.22 1.68 1.37 3.19 3.34 3.55v3.1c-1.16.05-2.3-.3-3.34-.97v6.98c0 4.04-3.1 6.84-6.94 6.44-3.1-.33-5.55-2.93-5.55-6.1 0-3.53 2.87-6.28 6.5-6.05.34.02.68.08 1 .17v3.24a3.33 3.33 0 0 0-1-.15c-1.85 0-3.28 1.42-3.28 3.13 0 1.76 1.5 3.1 3.3 3.1 1.92 0 3.25-1.34 3.25-3.55V2z"/></svg>
+          @madmoon249
+        </a>
+      </div>
+      <div class="brand">مضمون للتحويلات المالية &copy; 2026</div>
+      <button class="signout" id="signOutBtn" type="button">تسجيل خروج</button>
+    </footer>
+  </div>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script>
+const SHEET_ID = '1VUdeZPP6Msk4widOdmJouy9elxoWSJGSTts5RbuLMlE';
+const FIREBASE_CONFIG = {
+  apiKey: 'AIzaSyAK-l3AoirdlyD6uGI7uIkXFrF-hlaS220',
+  authDomain: 'madmoon-71e6b.firebaseapp.com',
+  projectId: 'madmoon-71e6b',
+  appId: '1:639558899668:web:35cb0186ba02874001e841'
+};
+const PAIRS = [
+  {code:'USD-SDG', flag:'🇺🇸🇸🇩', name:'دولار أمريكي', to:'جنيه سوداني', unit:'ج.س'},
+  {code:'AED-SDG', flag:'🇦🇪🇸🇩', name:'درهم إماراتي', to:'جنيه سوداني', unit:'ج.س'},
+  {code:'SAR-SDG', flag:'🇸🇦🇸🇩', name:'ريال سعودي',  to:'جنيه سوداني', unit:'ج.س'},
+  {code:'AED-EGP', flag:'🇦🇪🇪🇬', name:'درهم إماراتي', to:'جنيه مصري',  unit:'ج.م'},
+  {code:'SAR-EGP', flag:'🇸🇦🇪🇬', name:'ريال سعودي',  to:'جنيه مصري',  unit:'ج.م'},
+  {code:'SDG-EGP', flag:'🇸🇩🇪🇬', name:'جنيه سوداني', to:'جنيه مصري',  unit:'ج.م'},
+];
+const WA_MSG = 'السلام عليكم، عايز أحوّل قروش عن طريق مضمون';
+
+function renderRates(rates){
+  const box = document.getElementById('rates');
+  box.innerHTML = '';
+  PAIRS.forEach(function(p){
+    const v = rates[p.code];
+    const has = v !== undefined && v !== null && String(v).trim() !== '';
+    const card = document.createElement('div');
+    card.className = 'rate-card';
+    card.innerHTML =
+      '<div class="rate-pair">' +
+        '<div class="rate-flags">'+p.flag+'</div>' +
+        '<div class="rate-names"><div>'+p.name+'</div><div class="to">مقابل '+p.to+'</div></div>' +
+      '</div>' +
+      (has
+        ? '<div class="rate-value"><div class="num">'+String(v)+'</div><div class="unit">'+p.unit+'</div></div>'
+        : '<div class="rate-value pending"><div class="num">يحدّث يومياً</div></div>');
+    box.appendChild(card);
+  });
+}
+
+function parseGviz(text){
+  const start = text.indexOf('{');
+  const end = text.lastIndexOf('}');
+  const json = JSON.parse(text.substring(start, end+1));
+  return json.table.rows.map(function(r){ return (r.c||[]).map(function(c){ return c ? c.v : null; }); });
+}
+
+async function loadData(){
+  let rates = {}, settings = {};
+  if (SHEET_ID && SHEET_ID.indexOf('__') !== 0){
+    try{
+      const base = 'https://docs.google.com/spreadsheets/d/'+SHEET_ID+'/gviz/tq?tqx=out:json&headers=1&sheet=';
+      const res = await Promise.all([
+        fetch(base+'rates').then(function(r){ return r.text(); }),
+        fetch(base+'settings').then(function(r){ return r.text(); })
+      ]);
+      parseGviz(res[0]).forEach(function(row){ if(row[0]) rates[String(row[0]).trim()] = row[1]; });
+      parseGviz(res[1]).forEach(function(row){ if(row[0]) settings[String(row[0]).trim()] = row[1]; });
+    }catch(e){ /* keep defaults */ }
+  }
+  renderRates(rates);
+  if (settings.rates_date){
+    document.getElementById('updated').textContent = 'آخر تحديث: '+settings.rates_date;
+  }
+  if (settings.announcement){
+    const a = document.getElementById('announce');
+    a.textContent = '📢 '+settings.announcement;
+    a.classList.remove('hidden');
+  }
+  const wa = (settings.whatsapp||'').toString().replace(/[^0-9]/g,'');
+  const btn = document.getElementById('waBtn');
+  if (wa){
+    btn.href = 'https://wa.me/'+wa+'?text='+encodeURIComponent(WA_MSG);
+    btn.target = '_blank';
+  } else {
+    btn.addEventListener('click', function(ev){
+      ev.preventDefault();
+      document.getElementById('waNote').textContent = 'خدمة التحويل المباشر قريباً — تابعنا على @madmoon249';
+    });
+  }
+}
+
+// Firebase auth gate
+firebase.initializeApp(FIREBASE_CONFIG);
+const auth = firebase.auth();
+const provider = new firebase.auth.GoogleAuthProvider();
+
+document.getElementById('googleBtn').addEventListener('click', function(){
+  document.getElementById('authError').textContent = '';
+  auth.signInWithPopup(provider).catch(function(err){
+    if (err && (err.code === 'auth/popup-blocked' || err.code === 'auth/popup-closed-by-user' || err.code === 'auth/cancelled-popup-request')){
+      auth.signInWithRedirect(provider).catch(function(e2){
+        document.getElementById('authError').textContent = 'تعذر تسجيل الدخول، حاول مرة تانية';
+      });
+    } else if (err && err.code === 'auth/unauthorized-domain'){
+      document.getElementById('authError').textContent = 'الدخول غير مفعّل بعد لهذا الرابط';
+    } else {
+      document.getElementById('authError').textContent = 'تعذر تسجيل الدخول، حاول مرة تانية';
+    }
+  });
+});
+
+document.getElementById('signOutBtn').addEventListener('click', function(){ auth.signOut(); });
+
+auth.onAuthStateChanged(function(user){
+  const inEl = document.getElementById('authScreen');
+  const appEl = document.getElementById('appContent');
+  if (user){
+    inEl.classList.add('hidden');
+    appEl.classList.remove('hidden');
+    loadData();
+  } else {
+    appEl.classList.add('hidden');
+    inEl.classList.remove('hidden');
+  }
+});
+
+let deferredPrompt = null;
+window.addEventListener('beforeinstallprompt', function(e){
+  e.preventDefault();
+  deferredPrompt = e;
+  document.getElementById('installBox').classList.remove('hidden');
+});
+document.getElementById('installBtn').addEventListener('click', async function(){
+  if(!deferredPrompt) return;
+  deferredPrompt.prompt();
+  await deferredPrompt.userChoice;
+  deferredPrompt = null;
+  document.getElementById('installBox').classList.add('hidden');
+});
+
+if ('serviceWorker' in navigator){
+  navigator.serviceWorker.register('sw.js').catch(function(){});
+}
+</script>
+</body>
+</html>
