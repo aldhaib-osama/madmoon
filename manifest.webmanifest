@@ -1,18 +1,16 @@
 {
-  "name": "مضمون للتحويلات المالية",
+  "name": "مضمون - Madmoon",
   "short_name": "مضمون",
-  "description": "أسعار الصرف اليومية والتحويل عبر واتساب — سرعة، ثقة، أمان",
+  "description": "أسعار الصرف اليومية وتحويل الأموال عبر واتساب",
   "lang": "ar",
   "dir": "rtl",
-  "start_url": "./",
+  "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
-  "theme_color": "#2E1450",
   "background_color": "#2E1450",
+  "theme_color": "#462a76",
   "icons": [
-    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
-    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
-    { "src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
   ]
 }
