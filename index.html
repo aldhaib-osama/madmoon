@@ -66,6 +66,20 @@ footer{margin-top:40px;text-align:center}
 .socials svg{width:17px;height:17px}
 footer .brand{font-size:12.5px;color:var(--muted);font-weight:600}
 .hidden{display:none!important}
+
+/* calculator */
+.calc{background:var(--card);border:1px solid rgba(244,177,34,.18);border-radius:18px;padding:16px;margin-top:14px}
+.calc-row{display:flex;gap:10px}
+.calc input,.calc select{flex:1;min-width:0;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);border-radius:12px;color:#fff;font-family:inherit;font-size:16px;font-weight:700;padding:12px 14px;outline:none}
+.calc select option{color:#2E1450}
+.calc input:focus,.calc select:focus{border-color:var(--gold)}
+.calc-result{margin-top:12px;font-size:17px;font-weight:800;color:var(--gold);text-align:center;min-height:22px}
+.calc-result .muted2{color:var(--muted);font-size:13.5px;font-weight:600}
+/* how-to */
+.howto{margin-top:26px}
+.howto ol{list-style:none;padding:0;margin:10px 0 0;display:flex;flex-direction:column;gap:8px}
+.howto li{display:flex;align-items:center;gap:12px;background:rgba(255,255,255,.05);border-radius:14px;padding:10px 14px;font-size:14px;font-weight:600}
+.howto .n{width:28px;height:28px;flex-shrink:0;border-radius:50%;background:var(--gold);color:#2E1450;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:15px}
 /* auth screen */
 #authScreen{min-height:82vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
 #authScreen .logo{width:220px;height:auto;margin-bottom:14px}
@@ -107,6 +121,28 @@ footer .brand{font-size:12.5px;color:var(--muted);font-weight:600}
       <span class="updated" id="updated">يُحدَّث يومياً</span>
     </div>
     <div class="rates" id="rates"></div>
+
+    <div class="calc">
+      <div class="section-title" style="margin-top:0">
+        <h2>حاسبة التحويل</h2>
+      </div>
+      <div class="calc-row">
+        <input id="calcAmount" type="number" inputmode="decimal" min="0" placeholder="المبلغ">
+        <select id="calcPair"></select>
+      </div>
+      <div class="calc-result" id="calcResult"></div>
+    </div>
+
+    <div class="howto">
+      <div class="section-title" style="margin-top:0">
+        <h2>كيف تحوّل؟</h2>
+      </div>
+      <ol>
+        <li><span class="n">1</span>شوف سعر اليوم واحسب مبلغك في الحاسبة</li>
+        <li><span class="n">2</span>اضغط زر واتساب — بنفتح محادثة مع المالك بتفاصيل تحويلك</li>
+        <li><span class="n">3</span>أكمل التحويل مع المالك مباشرة بسرعة وأمان</li>
+      </ol>
+    </div>
 
     <div class="cta">
       <a class="btn-wa" id="waBtn" href="#" rel="noopener">
@@ -157,6 +193,50 @@ const PAIRS = [
 ];
 const WA_MSG = 'السلام عليكم، عايز أحوّل قروش عن طريق مضمون';
 
+
+// calculator
+const PAIR_LABEL = {'USD-SDG':'دولار → جنيه سوداني','AED-SDG':'درهم → جنيه سوداني','SAR-SDG':'ريال → جنيه سوداني','AED-EGP':'درهم → جنيه مصري','SAR-EGP':'ريال → جنيه مصري','SDG-EGP':'جنيه سوداني → جنيه مصري'};
+let lastRates = {};
+let lastCalc = null;
+
+function fmt(n){
+  return Number(n).toLocaleString('en-US', {maximumFractionDigits: 2});
+}
+
+function updateCalc(){
+  const amountEl = document.getElementById('calcAmount');
+  const pairEl = document.getElementById('calcPair');
+  const resEl = document.getElementById('calcResult');
+  const amount = parseFloat(amountEl.value);
+  const code = pairEl.value;
+  const rate = lastRates[code];
+  lastCalc = null;
+  if (!code || isNaN(amount) || amount <= 0 || rate === undefined || rate === null || String(rate).trim() === ''){
+    resEl.innerHTML = '';
+  } else {
+    const r = parseFloat(String(rate).replace(/[^0-9.]/g, ''));
+    if (isNaN(r)){
+      resEl.innerHTML = '';
+    } else {
+      const p = PAIRS.find(function(x){ return x.code === code; });
+      const out = amount * r;
+      resEl.innerHTML = fmt(amount) + ' ' + p.name + ' = <span>' + fmt(out) + '</span> ' + p.to;
+      lastCalc = {amount: amount, code: code, out: out, p: p};
+    }
+  }
+  updateWaHref();
+}
+
+function updateWaHref(){
+  const btn = document.getElementById('waBtn');
+  if (!btn || !btn.dataset.wa) return;
+  let msg = WA_MSG;
+  if (lastCalc){
+    msg = 'السلام عليكم، عايز أحوّل ' + fmt(lastCalc.amount) + ' ' + lastCalc.p.name + ' إلى ' + lastCalc.p.to + ' (حوالي ' + fmt(lastCalc.out) + ' ' + lastCalc.p.to + ' حسب سعر اليوم) عن طريق مضمون';
+  }
+  btn.href = 'https://wa.me/' + btn.dataset.wa + '?text=' + encodeURIComponent(msg);
+}
+
 function renderRates(rates){
   const box = document.getElementById('rates');
   box.innerHTML = '';
@@ -175,6 +255,20 @@ function renderRates(rates){
         : '<div class="rate-value pending"><div class="num">يحدّث يومياً</div></div>');
     box.appendChild(card);
   });
+  const sel = document.getElementById('calcPair');
+  if (sel){
+    const cur = sel.value;
+    sel.innerHTML = '';
+    PAIRS.forEach(function(p){
+      const v = rates[p.code];
+      if (v !== undefined && v !== null && String(v).trim() !== ''){
+        const o = document.createElement('option');
+        o.value = p.code; o.textContent = PAIR_LABEL[p.code];
+        sel.appendChild(o);
+      }
+    });
+    if (cur) sel.value = cur;
+  }
 }
 
 function parseGviz(text){
@@ -194,6 +288,7 @@ async function loadData(){
         fetch(base+'settings').then(function(r){ return r.text(); })
       ]);
       parseGviz(res[0]).forEach(function(row){ if(row[0]) rates[String(row[0]).trim()] = row[1]; });
+    lastRates = rates;
       parseGviz(res[1]).forEach(function(row){ if(row[0]) settings[String(row[0]).trim()] = row[1]; });
     }catch(e){ /* keep defaults */ }
   }
@@ -209,7 +304,8 @@ async function loadData(){
   const wa = (settings.whatsapp||'').toString().replace(/[^0-9]/g,'');
   const btn = document.getElementById('waBtn');
   if (wa){
-    btn.href = 'https://wa.me/'+wa+'?text='+encodeURIComponent(WA_MSG);
+    btn.dataset.wa = wa;
+    updateWaHref();
     btn.target = '_blank';
   } else {
     btn.addEventListener('click', function(ev){
@@ -267,6 +363,9 @@ document.getElementById('installBtn').addEventListener('click', async function()
   deferredPrompt = null;
   document.getElementById('installBox').classList.add('hidden');
 });
+
+document.getElementById('calcAmount').addEventListener('input', updateCalc);
+document.getElementById('calcPair').addEventListener('change', updateCalc);
 
 if ('serviceWorker' in navigator){
   navigator.serviceWorker.register('sw.js').catch(function(){});
