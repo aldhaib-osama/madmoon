@@ -4,13 +4,9 @@
       <stop offset="0" stop-color="#573099"/>
       <stop offset="1" stop-color="#2E1450"/>
     </linearGradient>
-    <mask id="crescent">
-      <rect width="512" height="512" fill="black"/>
-      <circle cx="256" cy="256" r="120" fill="white"/>
-      <circle cx="300" cy="228" r="104" fill="black"/>
-    </mask>
   </defs>
   <rect width="512" height="512" rx="96" fill="url(#g)"/>
-  <rect width="512" height="512" fill="#F4B122" mask="url(#crescent)"/>
-  <circle cx="316" cy="300" r="14" fill="#FFFFFF"/>
+  <path d="M 96 300 Q 256 372 416 282" stroke="#FFFFFF" stroke-width="20" fill="none" stroke-linecap="round"/>
+  <polygon points="96,300 148,268 150,322" fill="#FFFFFF"/>
+  <text x="256" y="430" font-family="Arial, Helvetica, sans-serif" font-size="52" font-weight="bold" letter-spacing="10" fill="#F4B122" text-anchor="middle">MADMOON</text>
 </svg>
