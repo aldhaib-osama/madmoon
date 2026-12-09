@@ -1,7 +1,12 @@
-const CACHE = 'madmoon-v9';
-const STATIC = ['./', 'index.html', 'manifest.webmanifest', 'icon.svg', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png', 'logo-trim.png'];
+const CACHE = 'madmoon-v10';
+const STATIC = ['./', 'index.html', 'manifest.webmanifest', 'icon.svg', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png'];
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(CACHE).then(c => c.addAll(STATIC)).then(() => self.skipWaiting()));
+  // Add each asset on its own: one missing file must never stop the worker from installing.
+  e.waitUntil(
+    caches.open(CACHE)
+      .then(c => Promise.all(STATIC.map(u => c.add(u).catch(() => null))))
+      .then(() => self.skipWaiting())
+  );
 });
 self.addEventListener('activate', e => {
   e.waitUntil(
