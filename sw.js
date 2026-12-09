@@ -1,4 +1,4 @@
-const CACHE = 'madmoon-v3';
+const CACHE = 'madmoon-v4';
 const STATIC = ['./', 'index.html', 'manifest.webmanifest', 'icon.svg', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(STATIC)).then(() => self.skipWaiting()));
