@@ -80,6 +80,20 @@ footer .brand{font-size:12.5px;color:var(--muted);font-weight:600}
 .howto ol{list-style:none;padding:0;margin:10px 0 0;display:flex;flex-direction:column;gap:8px}
 .howto li{display:flex;align-items:center;gap:12px;background:rgba(255,255,255,.05);border-radius:14px;padding:10px 14px;font-size:14px;font-weight:600}
 .howto .n{width:28px;height:28px;flex-shrink:0;border-radius:50%;background:var(--gold);color:#2E1450;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:15px}
+
+/* assistant */
+.assistant{margin-top:26px}
+.chat{background:var(--card);border:1px solid rgba(244,177,34,.18);border-radius:18px;padding:14px;margin-top:10px}
+.chat-log{display:flex;flex-direction:column;gap:8px;max-height:280px;overflow-y:auto;margin-bottom:10px}
+.msg{max-width:85%;padding:10px 14px;border-radius:14px;font-size:14.5px;font-weight:600;line-height:1.7}
+.msg.user{align-self:flex-start;background:rgba(244,177,34,.16);border:1px solid rgba(244,177,34,.3)}
+.msg.bot{align-self:flex-end;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12)}
+.chat-row{display:flex;gap:8px}
+.chat-row input{flex:1;min-width:0;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);border-radius:12px;color:#fff;font-family:inherit;font-size:15px;font-weight:600;padding:11px 14px;outline:none}
+.chat-row input:focus{border-color:var(--gold)}
+.chat-row button{background:var(--gold);color:#2E1450;border:none;border-radius:12px;padding:0 18px;font-family:inherit;font-size:15px;font-weight:900;cursor:pointer}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.chips button{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);color:var(--muted);border-radius:999px;padding:6px 12px;font-family:inherit;font-size:12.5px;font-weight:700;cursor:pointer}
 /* auth screen */
 #authScreen{min-height:82vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
 #authScreen .logo{width:220px;height:auto;margin-bottom:14px}
@@ -142,6 +156,24 @@ footer .brand{font-size:12.5px;color:var(--muted);font-weight:600}
         <li><span class="n">2</span>اضغط زر واتساب — بنفتح محادثة مع المالك بتفاصيل تحويلك</li>
         <li><span class="n">3</span>أكمل التحويل مع المالك مباشرة بسرعة وأمان</li>
       </ol>
+    </div>
+
+    <div class="assistant">
+      <div class="section-title" style="margin-top:0">
+        <h2>اسأل مضمون</h2>
+      </div>
+      <div class="chat">
+        <div class="chips">
+          <button type="button" data-q="كم استلم لو حولت 500 ريال للسودان؟">كم استلم لو حولت 500 ريال للسودان؟</button>
+          <button type="button" data-q="100 درهم كام بالجنيه المصري؟">100 درهم كام بالجنيه المصري؟</button>
+          <button type="button" data-q="كيف أحوّل؟">كيف أحوّل؟</button>
+        </div>
+        <div class="chat-log" id="chatLog"></div>
+        <div class="chat-row">
+          <input id="chatInput" type="text" placeholder="اكتب سؤالك هنا…" autocomplete="off">
+          <button id="chatSend" type="button">أرسل</button>
+        </div>
+      </div>
     </div>
 
     <div class="cta">
@@ -362,6 +394,114 @@ document.getElementById('installBtn').addEventListener('click', async function()
   await deferredPrompt.userChoice;
   deferredPrompt = null;
   document.getElementById('installBox').classList.add('hidden');
+});
+
+
+// assistant: rules-based answers from owner rates only
+function normDigits(s){
+  return s.replace(/[٠-٩]/g, function(d){ return '٠١٢٣٤٥٦٧٨٩'.indexOf(d); })
+          .replace(/[۰-۹]/g, function(d){ return '۰۱۲۳۴۵۶۷۸۹'.indexOf(d); });
+}
+
+function detectCurrency(s){
+  if (/دولار|usd|\$/.test(s)) return 'USD';
+  if (/ريال|sar/.test(s)) return 'SAR';
+  if (/درهم|aed/.test(s)) return 'AED';
+  if (/سوداني|السودان|sdg/.test(s)) return 'SDG';
+  if (/مصري|مصر|egp/.test(s)) return 'EGP';
+  return null;
+}
+
+function answerQuestion(qRaw){
+  const q = ' ' + normDigits(qRaw).toLowerCase() + ' ';
+  // how-to questions
+  if (/كيف|طريقة|عايز احول|عايز أحوّل|أحوّل|احوّل|تحويل/.test(q) && !/[0-9]/.test(q)){
+    return 'خطوات التحويل: 1) شوف سعر اليوم واحسب مبلغك في الحاسبة فوق. 2) اضغط زر واتساب — بنفتح محادثة مع المالك بتفاصيل تحويلك. 3) أكمل التحويل مع المالك مباشرة.';
+  }
+  const nums = (q.match(/[0-9]+(\.[0-9]+)?/g) || []).map(Number);
+  const amount = nums.length ? nums[0] : null;
+  // detect from-currency: currency mentioned near the amount/first, and to-currency: after ل/إلى/الى/بـ or second mention
+  let from = null, to = null;
+  const m = q.match(/(دولار|ريال|درهم|سوداني|مصري|usd|sar|aed|sdg|egp)/g) || [];
+  if (m.length >= 1) from = detectCurrency(m[0]);
+  if (m.length >= 2) to = detectCurrency(m[1]);
+  // destination phrasing overrides: "للسودان/لمصر"
+  if (/للسودان|للسودان|السودان/.test(q)) to = 'SDG';
+  if (/لمصر|المصري|مصر/.test(q)) to = 'EGP';
+  if (/بالجنيه السوداني|بالسوداني/.test(q)) to = 'SDG';
+  if (/بالجنيه المصري|بالمصري/.test(q)) to = 'EGP';
+  // single mention: if it looks like destination (for/to), treat as "to"
+  if (from && !to){
+    if (/لل|إلى|الى|بـ|بالم|كم استلم|كام ب/.test(q)) { to = from; from = null; }
+  }
+  if (!amount){
+    if (/سعر|price|rate|كام/.test(q) && (from || to)){
+      const c = from || to;
+      const p = PAIRS.find(function(x){ return x.code.indexOf(c) === 0; }) || PAIRS.find(function(x){ return x.code.indexOf('-' + c) > 0; });
+      if (p){
+        const v = lastRates[p.code];
+        if (v !== undefined && v !== null && String(v).trim() !== ''){
+          return 'سعر اليوم: 1 ' + p.name + ' = ' + String(v) + ' ' + p.to + '.';
+        }
+        return 'سعر ' + p.name + ' مقابل ' + p.to + ' لسه ما اتحدّث اليوم — جرّب بعدين أو اسأل المالك على واتساب.';
+      }
+    }
+    return 'قدر أفيدك بأسعار اليوم والحساب منها بس. اسألني مثلاً: "كم استلم لو حولت 500 ريال للسودان؟" — ولأي حاجة تانية، كلم المالك مباشرة من زر واتساب تحت.';
+  }
+  if (!from || !to || from === to){
+    return 'مش متأكد من العملات في سؤالك. الأزواج المتاحة: دولار/درهم/ريال → جنيه سوداني، درهم/ريال → جنيه مصري، وجنيه سوداني → جنيه مصري. اسألني مثلاً: "كم استلم لو حولت 500 ريال للسودان؟"';
+  }
+  const direct = PAIRS.find(function(x){ return x.code === from + '-' + to; });
+  const inverse = PAIRS.find(function(x){ return x.code === to + '-' + from; });
+  if (direct){
+    const v = lastRates[direct.code];
+    if (v === undefined || v === null || String(v).trim() === ''){
+      return 'سعر ' + direct.name + ' مقابل ' + direct.to + ' لسه ما اتحدّث اليوم — اسأل المالك مباشرة من زر واتساب تحت.';
+    }
+    const r = parseFloat(String(v).replace(/[^0-9.]/g, ''));
+    if (isNaN(r)) return 'في مشكلة في قراءة السعر — اسأل المالك من زر واتساب تحت.';
+    const out = amount * r;
+    return 'لو حوّلت ' + fmt(amount) + ' ' + direct.name + ' بسعر اليوم (' + String(v) + ')، بتستلم حوالي ' + fmt(out) + ' ' + direct.to + '. اضغط زر واتساب لإتمام التحويل مع المالك.';
+  }
+  if (inverse){
+    const v = lastRates[inverse.code];
+    if (v === undefined || v === null || String(v).trim() === ''){
+      return 'سعر ' + inverse.name + ' مقابل ' + inverse.to + ' لسه ما اتحدّث اليوم — اسأل المالك مباشرة من زر واتساب تحت.';
+    }
+    const r = parseFloat(String(v).replace(/[^0-9.]/g, ''));
+    if (isNaN(r) || r === 0) return 'في مشكلة في قراءة السعر — اسأل المالك من زر واتساب تحت.';
+    const out = amount / r;
+    return 'حسب سعر اليوم (' + String(v) + ' ' + inverse.to + ' لكل ' + inverse.name + ')، ' + fmt(amount) + ' ' + (from === 'SDG' ? 'جنيه سوداني' : 'جنيه مصري') + ' يساوي تقريباً ' + fmt(out) + '. اضغط زر واتساب لإتمام التحويل مع المالك.';
+  }
+  return 'الزوج ده مش متوفر عندنا. الأزواج المتاحة: دولار/درهم/ريال → جنيه سوداني، درهم/ريال → جنيه مصري، وجنيه سوداني → جنيه مصري. لأي حاجة تانية، كلم المالك من زر واتساب تحت.';
+}
+
+function addMsg(text, who){
+  const log = document.getElementById('chatLog');
+  const d = document.createElement('div');
+  d.className = 'msg ' + who;
+  d.textContent = text;
+  log.appendChild(d);
+  log.scrollTop = log.scrollHeight;
+}
+
+function askAssistant(q){
+  const q2 = (q || '').trim();
+  if (!q2) return;
+  addMsg(q2, 'user');
+  setTimeout(function(){ addMsg(answerQuestion(q2), 'bot'); }, 250);
+}
+
+document.getElementById('chatSend').addEventListener('click', function(){
+  const inp = document.getElementById('chatInput');
+  askAssistant(inp.value);
+  inp.value = '';
+});
+document.getElementById('chatInput').addEventListener('keydown', function(ev){
+  if (ev.key === 'Enter'){ askAssistant(ev.target.value); ev.target.value = ''; }
+});
+document.querySelectorAll('.chips button').forEach(function(b){
+  b.addEventListener('click', function(){ askAssistant(b.dataset.q); });
 });
 
 document.getElementById('calcAmount').addEventListener('input', updateCalc);
