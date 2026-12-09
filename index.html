@@ -528,7 +528,9 @@ document.getElementById('calcAmount').addEventListener('input', updateCalc);
 document.getElementById('calcPair').addEventListener('change', updateCalc);
 
 if ('serviceWorker' in navigator){
-  navigator.serviceWorker.register('sw.js').catch(function(){});
+  navigator.serviceWorker.register('sw.js').then(function(r){ r.update(); }).catch(function(){});
+  var mmSwRefreshed=false;
+  navigator.serviceWorker.addEventListener('controllerchange', function(){ if(mmSwRefreshed) return; mmSwRefreshed=true; location.reload(); });
 }
 </script>
 </body>
